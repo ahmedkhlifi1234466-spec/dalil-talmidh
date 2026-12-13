@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="28" fill="#0F2942" />
+  <!-- Graduation cap -->
+  <path d="M64 22L100 38L64 54L28 38L64 22Z" fill="#0D9488" />
+  <path d="M44 47V55C44 59.5 53 63 64 63C75 63 84 59.5 84 55V47L64 56L44 47Z" fill="#0D9488" />
+  <path d="M94 41V56" stroke="#0D9488" stroke-width="4" stroke-linecap="round" />
+  <circle cx="94" cy="58" r="3" fill="#0D9488" />
+  <!-- Minimalist open book -->
+  <path
+    d="M64 70C54 64 40 62 28 65V98C40 95 54 97 64 103M64 70C74 64 88 62 100 65V98C88 95 74 97 64 103M64 70V103"
+    stroke="#FFFFFF"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
