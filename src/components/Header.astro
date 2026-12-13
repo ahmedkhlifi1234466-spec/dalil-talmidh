@@ -1,0 +1,149 @@
+---
+import { CATEGORY_LIST } from '../lib/categories';
+
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  ...CATEGORY_LIST.map((cat) => ({
+    href: `/category/${cat.key}`,
+    label: cat.label,
+  })),
+  { href: '/calendar', label: 'الروزنامة 2026-2027' },
+];
+---
+
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <!-- Brand -->
+      <a
+        href="/"
+        class="flex items-center gap-2.5 text-navy hover:text-teal transition-colors no-underline shrink-0"
+      >
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-navy text-white shadow-xs">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </span>
+        <span class="text-xl font-extrabold tracking-tight text-navy">دليل التلميذ</span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-1" aria-label="التنقل الرئيسي">
+        {navLinks.map((link) => {
+          const isActive = currentPath.startsWith(link.href);
+          return (
+            <a
+              href={link.href}
+              class:list={[
+                'px-3 py-2 rounded-lg text-sm font-semibold transition-colors no-underline',
+                isActive
+                  ? 'bg-teal-50 text-teal-800'
+                  : 'text-slate-700 hover:bg-slate-100 hover:text-navy',
+              ]}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          );
+        })}
+      </nav>
+
+      <!-- Desktop CTA + Mobile Toggle -->
+      <div class="flex items-center gap-3">
+        <a
+          href="/calculator"
+          class:list={[
+            'hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold transition-all no-underline shadow-xs',
+            currentPath.startsWith('/calculator')
+              ? 'bg-navy text-white'
+              : 'bg-teal text-white hover:bg-navy',
+          ]}
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span>حاسبة المعدل</span>
+        </a>
+
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-navy hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-teal"
+          aria-controls="mobile-menu"
+          aria-expanded="false"
+          aria-label="فتح القائمة"
+        >
+          <svg id="menu-icon-open" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white">
+    <nav class="max-w-7xl mx-auto px-4 py-3 space-y-1" aria-label="قائمة الجوال">
+      {navLinks.map((link) => {
+        const isActive = currentPath.startsWith(link.href);
+        return (
+          <a
+            href={link.href}
+            class:list={[
+              'block px-3 py-2.5 rounded-lg text-base font-semibold no-underline transition-colors',
+              isActive
+                ? 'bg-teal-50 text-teal-800'
+                : 'text-slate-700 hover:bg-slate-100 hover:text-navy',
+            ]}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        );
+      })}
+      <div class="pt-2 border-t border-slate-100">
+        <a
+          href="/calculator"
+          class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-lg bg-teal text-white font-bold text-base no-underline hover:bg-navy transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span>حاسبة المعدل</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const openIcon = document.getElementById('menu-icon-open');
+  const closeIcon = document.getElementById('menu-icon-close');
+
+  if (toggleBtn && mobileMenu && openIcon && closeIcon) {
+    const setMenuOpen = (isOpen: boolean) => {
+      mobileMenu.classList.toggle('hidden', !isOpen);
+      openIcon.classList.toggle('hidden', isOpen);
+      closeIcon.classList.toggle('hidden', !isOpen);
+      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+      toggleBtn.setAttribute('aria-label', isOpen ? 'إغلاق القائمة' : 'فتح القائمة');
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      const currentlyOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+      setMenuOpen(!currentlyOpen);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggleBtn.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false);
+      }
+    });
+  }
+</script>

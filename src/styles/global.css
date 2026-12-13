@@ -1,0 +1,127 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-navy: #0F2942;
+  --color-navy-900: #0B1E30;
+  --color-navy-800: #0F2942;
+  --color-navy-700: #153A5A;
+  --color-teal: #0D9488;
+  --color-teal-500: #0D9488;
+  --color-teal-400: #14B8A6;
+  --color-offwhite: #F8FAFC;
+  --color-offwhite-50: #F1F5F9;
+  --color-offwhite-100: #E2E8F0;
+  --font-sans: 'Cairo', system-ui, -apple-system, sans-serif;
+  --font-arabic: 'Cairo', system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --color-navy: #0F2942;
+  --color-teal: #0D9488;
+  --color-offwhite: #F8FAFC;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html[dir='rtl'] {
+    direction: rtl;
+    text-align: right;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    background-color: var(--color-offwhite);
+    color: var(--color-navy);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    font-weight: 700;
+    color: var(--color-navy);
+    line-height: 1.35;
+  }
+}
+
+.prose-guide {
+  color: #1e293b;
+  font-size: 1.0625rem;
+  line-height: 1.85;
+}
+
+.prose-guide h1 {
+  font-size: 1.875rem;
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
+.prose-guide h2 {
+  font-size: 1.5rem;
+  margin-top: 2rem;
+  margin-bottom: 0.875rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  scroll-margin-top: 5.5rem;
+}
+
+.prose-guide h3 {
+  font-size: 1.25rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0.625rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.prose-guide p {
+  margin-bottom: 1.125rem;
+}
+
+.prose-guide ul,
+.prose-guide ol {
+  margin-bottom: 1.25rem;
+  padding-inline-start: 1.5rem;
+}
+
+.prose-guide ul {
+  list-style-type: disc;
+}
+
+.prose-guide ol {
+  list-style-type: decimal;
+}
+
+.prose-guide li {
+  margin-bottom: 0.5rem;
+}
+
+.prose-guide a {
+  color: var(--color-teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.prose-guide a:hover {
+  color: var(--color-navy);
+}
+
+.prose-guide blockquote {
+  border-inline-start: 4px solid var(--color-teal);
+  background-color: #f0fdfa;
+  padding: 0.875rem 1.25rem;
+  border-radius: 0.5rem;
+  margin: 1.25rem 0;
+  color: #0f2942;
+}
+
+.prose-guide code {
+  background-color: #f1f5f9;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.25rem;
+  font-size: 0.9em;
+}

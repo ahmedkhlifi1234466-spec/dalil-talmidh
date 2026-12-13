@@ -1,0 +1,95 @@
+---
+import { CATEGORY_LIST } from '../lib/categories';
+
+const currentYear = new Date().getFullYear();
+
+const trustLinks = [
+  { href: '/about', label: 'من نحن' },
+  { href: '/contact', label: 'اتصل بنا' },
+  { href: '/privacy', label: 'سياسة الخصوصية' },
+  { href: '/disclaimer', label: 'إخلاء المسؤولية' },
+];
+---
+
+<footer class="bg-navy text-slate-200 mt-16 border-t border-navy-700">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Site Identity -->
+      <div class="space-y-3">
+        <a href="/" class="inline-flex items-center gap-2.5 text-white no-underline">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-teal text-white">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </span>
+          <span class="text-lg font-extrabold text-white">دليل التلميذ</span>
+        </a>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          منصة إرشادية مبسطة تساعد التلاميذ والأولياء في تونس على فهم المنصات التربوية، الروزنامة المدرسية، وإجراءات الترسيم وحساب المعدلات.
+        </p>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h2 class="text-sm font-bold text-white uppercase tracking-wider mb-4">الأقسام الرئيسية</h2>
+        <ul class="space-y-2.5 text-sm">
+          {CATEGORY_LIST.map((cat) => (
+            <li>
+              <a
+                href={`/category/${cat.key}`}
+                class="text-slate-300 hover:text-teal-400 transition-colors no-underline"
+              >
+                {cat.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a
+              href="/calendar"
+              class="text-teal-400 hover:text-white font-semibold transition-colors no-underline"
+            >
+              الروزنامة المدرسية 2026-2027
+            </a>
+          </li>
+          <li>
+            <a
+              href="/calculator"
+              class="text-teal-400 hover:text-white font-semibold transition-colors no-underline"
+            >
+              حاسبة المعدل
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Trust Pages -->
+      <div>
+        <h2 class="text-sm font-bold text-white uppercase tracking-wider mb-4">معلومات وثقة</h2>
+        <ul class="space-y-2.5 text-sm">
+          {trustLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="text-slate-300 hover:text-teal-400 transition-colors no-underline"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Disclaimer Banner -->
+    <div class="mt-10 pt-6 border-t border-navy-700">
+      <div class="bg-navy-900/70 border border-navy-700 rounded-xl p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <strong class="text-white">تنويه وإخلاء مسؤولية:</strong>
+        موقع «دليل التلميذ» هو دليل تعليمي إرشادي مستقل وغير تابع لوزارة التربية التونسية أو أي جهة رسمية أخرى. جميع الشروحات والروابط تهدف إلى التوجيه وتيسير الفهم، ويبقى المرجع الرسمي الوحيد للمعطيات والقرارات هو البلاغات والمنصات الرسمية لوزارة التربية.
+      </div>
+      <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+        <p>© {currentYear} دليل التلميذ. جميع الحقوق محفوظة.</p>
+        <p>صُمّم لخدمة التلميذ والولي في تونس</p>
+      </div>
+    </div>
+  </div>
+</footer>

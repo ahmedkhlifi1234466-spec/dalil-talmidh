@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import GradeCalculator from '../components/GradeCalculator.astro';
+---
+
+<BaseLayout
+  title="حاسبة المعدل المدرسي التونسي"
+  description="احسب معدلك الثلاثي بدقة وفق النظام التونسي (المراقبة، الشفاهي/التطبيقي، والتأليفي × 2) مع الضوارب والملاحظة النهائية."
+  canonicalPath="/calculator"
+>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <Breadcrumbs
+      items={[
+        { label: 'الرئيسية', href: '/' },
+        { label: 'حاسبة المعدل المدرسي' },
+      ]}
+    />
+
+    <!-- Page Header -->
+    <div class="mb-8">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold mb-3">
+        أداة مجانية وتعمل دون أنترنت
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-navy mb-3">
+        حاسبة المعدل المدرسي التونسي
+      </h1>
+      <p class="text-slate-600 text-base sm:text-lg max-w-3xl leading-relaxed">
+        أدخل أعداد المراقبة والشفاهي والتأليفي أو المعدل المباشر لكل مادة مع الضارب، لتحصل فوراً على معدلك الثلاثي والملاحظة الموافقة له.
+      </p>
+    </div>
+
+    <!-- Interactive Calculator -->
+    <GradeCalculator />
+
+    <!-- Reference Guide -->
+    <section class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6" aria-label="طريقة الحساب وسلم الملاحظات">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+        <h2 class="text-lg font-extrabold text-navy">طريقة احتساب معدل المادة</h2>
+        <ul class="space-y-2 text-sm text-slate-600 list-disc pr-5">
+          <li>
+            <strong class="text-navy">بوجود عدد شفاهي أو تطبيقي:</strong>
+            يُحتسب معدل المادة بجمع (الشفاهي/التطبيقي + المراقبة + 2 × التأليفي) ثم القسمة على 4.
+          </li>
+          <li>
+            <strong class="text-navy">في غياب الشفاهي/التطبيقي:</strong>
+            يُحتسب معدل المادة بجمع (المراقبة + 2 × التأليفي) ثم القسمة على 3.
+          </li>
+          <li>
+            <strong class="text-navy">المعدل العام:</strong>
+            مجموع (معدل كل مادة × ضاربها) مقسوم على مجموع الضوارب.
+          </li>
+        </ul>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+        <h2 class="text-lg font-extrabold text-navy">سلّم الملاحظات المعتمد</h2>
+        <div class="grid grid-cols-2 gap-2.5 text-xs sm:text-sm">
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200">
+            <span class="font-bold">ممتاز</span>
+            <span dir="ltr" class="font-semibold">18.00 – 20</span>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-teal-50 text-teal-900 border border-teal-200">
+            <span class="font-bold">حسن جداً</span>
+            <span dir="ltr" class="font-semibold">16.00 – 17.99</span>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-sky-50 text-sky-900 border border-sky-200">
+            <span class="font-bold">حسن</span>
+            <span dir="ltr" class="font-semibold">14.00 – 15.99</span>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50 text-indigo-900 border border-indigo-200">
+            <span class="font-bold">قريب من الحسن</span>
+            <span dir="ltr" class="font-semibold">12.00 – 13.99</span>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200">
+            <span class="font-bold">متوسط</span>
+            <span dir="ltr" class="font-semibold">10.00 – 11.99</span>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-rose-50 text-rose-900 border border-rose-200">
+            <span class="font-bold">دون المتوسط</span>
+            <span dir="ltr" class="font-semibold">&lt; 10.00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

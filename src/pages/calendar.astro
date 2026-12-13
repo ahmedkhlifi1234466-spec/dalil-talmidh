@@ -1,0 +1,265 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import HolidayCountdown from '../components/HolidayCountdown.astro';
+import {
+  CALENDAR_2026_2027,
+  MILESTONE_CATEGORY_META,
+  type MilestoneCategory,
+} from '../data/calendar2026_2027';
+
+const sortedMilestones = [...CALENDAR_2026_2027].sort((a, b) =>
+  a.startDate.localeCompare(b.startDate),
+);
+
+const formatDateAr = (isoDate: string): string => {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return new Intl.DateTimeFormat('ar-TN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(y, m - 1, d));
+};
+
+const trimesterLabel = (t?: 1 | 2 | 3): string | null => {
+  if (t === 1) return 'الثلاثي الأول';
+  if (t === 2) return 'الثلاثي الثاني';
+  if (t === 3) return 'الثلاثي الثالث';
+  return null;
+};
+
+const filterButtons: { key: 'all' | MilestoneCategory; label: string }[] = [
+  { key: 'all', label: 'جميع المحطات' },
+  { key: 'holiday', label: 'العطل المدرسية' },
+  { key: 'grades', label: 'تنزيل الأعداد' },
+  { key: 'councils', label: 'مجالس الأقسام' },
+  { key: 'exams', label: 'الامتحانات الوطنية' },
+];
+---
+
+<BaseLayout
+  title="الروزنامة المدرسية 2026-2027"
+  description="روزنامة السنة الدراسية 2026-2027 في تونس: مواعيد العطل المدرسية، آجال تنزيل الأعداد، مجالس الأقسام، والامتحانات الوطنية مع عدّاد تنازلي حي."
+  canonicalPath="/calendar"
+>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <Breadcrumbs
+      items={[
+        { label: 'الرئيسية', href: '/' },
+        { label: 'الروزنامة المدرسية 2026-2027' },
+      ]}
+    />
+
+    <!-- Page Header -->
+    <div class="mb-8">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold mb-3">
+        السنة الدراسية 2026 - 2027
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-navy mb-3">
+        الروزنامة المدرسية التونسية 2026-2027
+      </h1>
+      <p class="text-slate-600 text-base sm:text-lg max-w-3xl leading-relaxed">
+        دليلك التفاعلي لمتابعة العطل المدرسية الرسمية، مواعيد تنزيل الأعداد عبر Edunet، مجالس الأقسام، ورزنامة الامتحانات الوطنية.
+      </p>
+    </div>
+
+    <!-- Live Countdown -->
+    <div class="mb-8">
+      <HolidayCountdown showCalendarLink={false} />
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="تصفية حسب النوع">
+        {filterButtons.map((btn, index) => (
+          <button
+            type="button"
+            data-filter-category={btn.key}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+            class:list={[
+              'filter-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer border',
+              index === 0
+                ? 'bg-navy text-white border-navy'
+                : 'bg-offwhite text-slate-700 border-slate-200 hover:border-teal hover:text-navy',
+            ]}
+          >
+            {btn.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <label for="trimester-filter" class="text-xs sm:text-sm font-bold text-slate-600">
+          الثلاثي:
+        </label>
+        <select
+          id="trimester-filter"
+          class="bg-offwhite border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-navy focus:outline-none focus:border-teal"
+        >
+          <option value="all">كل الثلاثيات</option>
+          <option value="1">الثلاثي الأول</option>
+          <option value="2">الثلاثي الثاني</option>
+          <option value="3">الثلاثي الثالث</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Milestones List -->
+    <div id="milestones-list" class="space-y-4">
+      {sortedMilestones.map((item) => {
+        const meta = MILESTONE_CATEGORY_META[item.category];
+        const tLabel = trimesterLabel(item.trimester);
+        const dateText = item.endDate
+          ? `من ${formatDateAr(item.startDate)} إلى ${formatDateAr(item.endDate)}`
+          : formatDateAr(item.startDate);
+
+        return (
+          <article
+            class="milestone-card bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 transition-all hover:border-teal/60 hover:shadow-sm"
+            data-category={item.category}
+            data-trimester={item.trimester ?? 'all'}
+            data-start={item.startDate}
+            data-end={item.endDate ?? item.startDate}
+          >
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class:list={['inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border', meta.badgeClass]}>
+                    <span class:list={['w-1.5 h-1.5 rounded-full', meta.dotClass]}></span>
+                    {meta.label}
+                  </span>
+
+                  {tLabel && (
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                      {tLabel}
+                    </span>
+                  )}
+
+                  {item.isTentative && (
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                      تاريخ تقريبي
+                    </span>
+                  )}
+                </div>
+
+                <h2 class="text-lg sm:text-xl font-bold text-navy">
+                  {item.title}
+                </h2>
+
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
+
+              <div class="sm:text-left shrink-0 flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                <div class="text-sm font-bold text-navy bg-offwhite px-3 py-1.5 rounded-xl border border-slate-200">
+                  {dateText}
+                </div>
+                <span
+                  data-milestone-status
+                  class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600"
+                >
+                  --
+                </span>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <div
+      id="milestones-empty"
+      class="hidden bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-600"
+    >
+      لا توجد محطات مطابقة للتصفية المختارة حالياً.
+    </div>
+
+    <!-- Note -->
+    <div class="mt-8 bg-teal-50/70 border border-teal-200 rounded-2xl p-5 text-sm text-navy leading-relaxed">
+      <strong class="font-bold">ملاحظة هامة:</strong>
+      تخضع تواريخ الأعياد الدينية للرؤية الشرعية، كما تبقى المواعيد النهائية للامتحانات الوطنية ومجالس الأقسام خاضعة للبلاغات الرسمية الصادرة عن وزارة التربية التونسية.
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  const parseLocal = (iso: string): Date => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  };
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const msPerDay = 1000 * 60 * 60 * 24;
+
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.milestone-card'));
+  const catButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-cat-btn'));
+  const trimesterSelect = document.getElementById('trimester-filter') as HTMLSelectElement | null;
+  const emptyState = document.getElementById('milestones-empty');
+
+  // Update dynamic status badges
+  cards.forEach((card) => {
+    const startIso = card.dataset.start;
+    const endIso = card.dataset.end;
+    const statusEl = card.querySelector<HTMLElement>('[data-milestone-status]');
+    if (!startIso || !endIso || !statusEl) return;
+
+    const start = parseLocal(startIso);
+    const end = parseLocal(endIso);
+
+    if (today > end) {
+      statusEl.textContent = 'منقضٍ';
+      statusEl.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500';
+      card.classList.add('opacity-75');
+    } else if (today >= start && today <= end) {
+      statusEl.textContent = 'جارٍ الآن';
+      statusEl.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-teal text-white';
+      card.classList.add('ring-2', 'ring-teal/30', 'border-teal');
+    } else {
+      const diff = Math.round((start.getTime() - today.getTime()) / msPerDay);
+      statusEl.textContent = diff === 1 ? 'غداً' : `بعد ${diff} يوماً`;
+      statusEl.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-navy/10 text-navy';
+    }
+  });
+
+  let activeCategory = 'all';
+  let activeTrimester = 'all';
+
+  const applyFilters = () => {
+    let visibleCount = 0;
+    cards.forEach((card) => {
+      const cardCat = card.dataset.category || '';
+      const cardTrim = card.dataset.trimester || 'all';
+      const matchCat = activeCategory === 'all' || cardCat === activeCategory;
+      const matchTrim = activeTrimester === 'all' || cardTrim === activeTrimester;
+
+      const show = matchCat && matchTrim;
+      card.classList.toggle('hidden', !show);
+      if (show) visibleCount++;
+    });
+
+    if (emptyState) {
+      emptyState.classList.toggle('hidden', visibleCount > 0);
+    }
+  };
+
+  catButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.filterCategory || 'all';
+      catButtons.forEach((b) => {
+        const isSelected = b === btn;
+        b.setAttribute('aria-pressed', String(isSelected));
+        b.className = isSelected
+          ? 'filter-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer border bg-navy text-white border-navy'
+          : 'filter-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer border bg-offwhite text-slate-700 border-slate-200 hover:border-teal hover:text-navy';
+      });
+      applyFilters();
+    });
+  });
+
+  trimesterSelect?.addEventListener('change', () => {
+    activeTrimester = trimesterSelect.value;
+    applyFilters();
+  });
+</script>

@@ -1,0 +1,523 @@
+---
+---
+
+<section
+  id="grade-calculator"
+  class="space-y-6"
+  aria-label="حاسبة المعدل المدرسي التونسي"
+>
+  <!-- Summary Banner -->
+  <div class="bg-navy text-white rounded-2xl p-6 sm:p-8 shadow-md">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-5 space-y-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal/20 text-teal-300 border border-teal/30 text-xs font-bold">
+          حساب فوري دون أنترنت
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+          النتيجة والمعدل الثلاثي
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          القاعدة المعتمدة: <span class="text-white font-semibold">(شفاهي/تطبيقي + مراقبة + 2 × تأليفي) ÷ 4</span>، أو <span class="text-white font-semibold">(مراقبة + 2 × تأليفي) ÷ 3</span> عند غياب الشفاهي.
+        </p>
+      </div>
+
+      <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-navy-900/70 border border-navy-700 rounded-xl p-4 text-center">
+          <div class="text-xs text-slate-300 mb-1">المعدل العام</div>
+          <div id="gc-average" class="text-3xl sm:text-4xl font-extrabold text-teal-400" dir="ltr">
+            0.00
+          </div>
+          <div class="text-xs text-slate-400 mt-1">من 20</div>
+        </div>
+
+        <div class="bg-navy-900/70 border border-navy-700 rounded-xl p-4 text-center flex flex-col justify-center">
+          <div class="text-xs text-slate-300 mb-2">الملاحظة</div>
+          <div>
+            <span
+              id="gc-mention"
+              class="inline-block px-3 py-1 rounded-full text-sm font-extrabold bg-teal/20 text-teal-300 border border-teal/30"
+            >
+              --
+            </span>
+          </div>
+        </div>
+
+        <div class="bg-navy-900/70 border border-navy-700 rounded-xl p-4 text-center flex flex-col justify-center gap-1">
+          <div class="text-xs text-slate-300">مجموع الضوارب</div>
+          <div id="gc-total-coeff" class="text-xl font-extrabold text-white" dir="ltr">0</div>
+          <div class="text-[11px] text-slate-400">
+            مجموع النقاط: <span id="gc-total-points" class="text-slate-200 font-bold" dir="ltr">0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Toolbar -->
+  <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4">
+    <div class="text-sm text-slate-600">
+      المواد المحتسبة: <strong id="gc-subject-count" class="text-navy">0</strong>
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button
+        id="gc-reset-btn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-offwhite text-navy hover:bg-slate-100 transition-colors cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>إعادة ضبط</span>
+      </button>
+
+      <button
+        id="gc-add-btn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold bg-teal text-white hover:bg-navy transition-colors cursor-pointer shadow-xs"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>إضافة مادة</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Subjects List -->
+  <div id="gc-subjects-list" class="space-y-4"></div>
+</section>
+
+<script>
+  type InputMode = 'detailed' | 'direct';
+
+  interface SubjectRow {
+    id: string;
+    name: string;
+    coeff: string;
+    mode: InputMode;
+    direct: string;
+    controle: string;
+    oral: string;
+    synthese: string;
+  }
+
+  const createDefaultSubjects = (): SubjectRow[] => [
+    {
+      id: 'sub-1',
+      name: 'الرياضيات',
+      coeff: '4',
+      mode: 'detailed',
+      direct: '',
+      controle: '14.5',
+      oral: '',
+      synthese: '15.5',
+    },
+    {
+      id: 'sub-2',
+      name: 'اللغة العربية',
+      coeff: '3',
+      mode: 'detailed',
+      direct: '',
+      controle: '13',
+      oral: '15',
+      synthese: '14',
+    },
+    {
+      id: 'sub-3',
+      name: 'اللغة الفرنسية',
+      coeff: '2',
+      mode: 'detailed',
+      direct: '',
+      controle: '12.5',
+      oral: '14',
+      synthese: '13',
+    },
+    {
+      id: 'sub-4',
+      name: 'علوم الحياة والأرض',
+      coeff: '2',
+      mode: 'detailed',
+      direct: '',
+      controle: '15',
+      oral: '16',
+      synthese: '14.5',
+    },
+    {
+      id: 'sub-5',
+      name: 'اللغة الإنقليزية',
+      coeff: '1.5',
+      mode: 'direct',
+      direct: '16',
+      controle: '',
+      oral: '',
+      synthese: '',
+    },
+  ];
+
+  let subjects: SubjectRow[] = createDefaultSubjects();
+  let nextIdCounter = 6;
+
+  const listEl = document.getElementById('gc-subjects-list');
+  const avgEl = document.getElementById('gc-average');
+  const mentionEl = document.getElementById('gc-mention');
+  const totalCoeffEl = document.getElementById('gc-total-coeff');
+  const totalPointsEl = document.getElementById('gc-total-points');
+  const subjectCountEl = document.getElementById('gc-subject-count');
+  const addBtn = document.getElementById('gc-add-btn');
+  const resetBtn = document.getElementById('gc-reset-btn');
+
+  const parseGrade = (val: string): number | null => {
+    const trimmed = val.trim().replace(',', '.');
+    if (!trimmed) return null;
+    const num = Number(trimmed);
+    if (!Number.isFinite(num) || num < 0 || num > 20) return null;
+    return num;
+  };
+
+  const parseCoeff = (val: string): number | null => {
+    const trimmed = val.trim().replace(',', '.');
+    if (!trimmed) return null;
+    const num = Number(trimmed);
+    if (!Number.isFinite(num) || num <= 0) return null;
+    return num;
+  };
+
+  const computeSubjectAverage = (row: SubjectRow): number | null => {
+    if (row.mode === 'direct') {
+      return parseGrade(row.direct);
+    }
+    const controle = parseGrade(row.controle);
+    const synthese = parseGrade(row.synthese);
+    if (controle === null || synthese === null) return null;
+
+    const oralTrimmed = row.oral.trim();
+    if (!oralTrimmed) {
+      return (controle + 2 * synthese) / 3;
+    }
+    const oral = parseGrade(oralTrimmed);
+    if (oral === null) return null;
+    return (oral + controle + 2 * synthese) / 4;
+  };
+
+  const getMention = (avg: number): { label: string; classes: string } => {
+    if (avg >= 18) {
+      return {
+        label: 'ممتاز',
+        classes: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+      };
+    }
+    if (avg >= 16) {
+      return {
+        label: 'حسن جداً',
+        classes: 'bg-teal/25 text-teal-300 border-teal/40',
+      };
+    }
+    if (avg >= 14) {
+      return {
+        label: 'حسن',
+        classes: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
+      };
+    }
+    if (avg >= 12) {
+      return {
+        label: 'قريب من الحسن',
+        classes: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/40',
+      };
+    }
+    if (avg >= 10) {
+      return {
+        label: 'متوسط',
+        classes: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+      };
+    }
+    return {
+      label: 'دون المتوسط',
+      classes: 'bg-rose-500/20 text-rose-300 border-rose-400/40',
+    };
+  };
+
+  const updateSummary = () => {
+    let totalWeighted = 0;
+    let totalCoeff = 0;
+    let countedSubjects = 0;
+
+    subjects.forEach((row) => {
+      const subAvg = computeSubjectAverage(row);
+      const coeff = parseCoeff(row.coeff);
+
+      const badge = document.querySelector<HTMLElement>(`[data-sub-avg="${row.id}"]`);
+      if (badge) {
+        if (subAvg !== null) {
+          badge.textContent = `${subAvg.toFixed(2)} / 20`;
+          badge.className =
+            subAvg >= 10
+              ? 'px-3 py-1 rounded-lg text-xs font-extrabold bg-teal-50 text-teal-800 border border-teal-200'
+              : 'px-3 py-1 rounded-lg text-xs font-extrabold bg-rose-50 text-rose-800 border border-rose-200';
+        } else {
+          badge.textContent = 'أدخل الأعداد';
+          badge.className =
+            'px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200';
+        }
+      }
+
+      if (subAvg !== null && coeff !== null) {
+        totalWeighted += subAvg * coeff;
+        totalCoeff += coeff;
+        countedSubjects++;
+      }
+    });
+
+    const overall = totalCoeff > 0 ? totalWeighted / totalCoeff : 0;
+
+    if (avgEl) {
+      avgEl.textContent = overall.toFixed(2);
+      avgEl.className =
+        totalCoeff === 0
+          ? 'text-3xl sm:text-4xl font-extrabold text-slate-400'
+          : overall >= 10
+            ? 'text-3xl sm:text-4xl font-extrabold text-teal-400'
+            : 'text-3xl sm:text-4xl font-extrabold text-rose-400';
+    }
+
+    if (mentionEl) {
+      if (totalCoeff === 0) {
+        mentionEl.textContent = '--';
+        mentionEl.className =
+          'inline-block px-3 py-1 rounded-full text-sm font-extrabold bg-slate-700 text-slate-300 border border-slate-600';
+      } else {
+        const m = getMention(overall);
+        mentionEl.textContent = m.label;
+        mentionEl.className = `inline-block px-3 py-1 rounded-full text-sm font-extrabold border ${m.classes}`;
+      }
+    }
+
+    if (totalCoeffEl) totalCoeffEl.textContent = Number.isInteger(totalCoeff) ? String(totalCoeff) : totalCoeff.toFixed(1);
+    if (totalPointsEl) totalPointsEl.textContent = totalWeighted.toFixed(2);
+    if (subjectCountEl) subjectCountEl.textContent = String(countedSubjects);
+  };
+
+  const renderSubjects = () => {
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    subjects.forEach((row, index) => {
+      const card = document.createElement('div');
+      card.className = 'bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4';
+      card.dataset.rowId = row.id;
+
+      // Top bar: Subject Name + Coeff + Mode Switch + Average Badge + Remove
+      const topRow = document.createElement('div');
+      topRow.className = 'grid grid-cols-1 md:grid-cols-12 gap-3 items-end';
+
+      // Name field
+      const nameWrap = document.createElement('div');
+      nameWrap.className = 'md:col-span-4';
+      const nameLabel = document.createElement('label');
+      nameLabel.className = 'block text-xs font-bold text-slate-600 mb-1';
+      nameLabel.textContent = `المادة ${index + 1}`;
+      nameLabel.htmlFor = `name-${row.id}`;
+      const nameInput = document.createElement('input');
+      nameInput.id = `name-${row.id}`;
+      nameInput.type = 'text';
+      nameInput.value = row.name;
+      nameInput.placeholder = 'مثال: الرياضيات';
+      nameInput.className =
+        'w-full px-3 py-2 rounded-xl border border-slate-200 bg-offwhite text-navy text-sm font-semibold focus:outline-none focus:border-teal';
+      nameInput.addEventListener('input', () => {
+        row.name = nameInput.value;
+      });
+      nameWrap.append(nameLabel, nameInput);
+
+      // Coeff field
+      const coeffWrap = document.createElement('div');
+      coeffWrap.className = 'md:col-span-2';
+      const coeffLabel = document.createElement('label');
+      coeffLabel.className = 'block text-xs font-bold text-slate-600 mb-1';
+      coeffLabel.textContent = 'الضارب';
+      coeffLabel.htmlFor = `coeff-${row.id}`;
+      const coeffInput = document.createElement('input');
+      coeffInput.id = `coeff-${row.id}`;
+      coeffInput.type = 'number';
+      coeffInput.step = '0.5';
+      coeffInput.min = '0.5';
+      coeffInput.max = '10';
+      coeffInput.value = row.coeff;
+      coeffInput.dir = 'ltr';
+      coeffInput.className =
+        'w-full px-3 py-2 rounded-xl border border-slate-200 bg-offwhite text-navy text-sm font-bold text-center focus:outline-none focus:border-teal';
+      coeffInput.addEventListener('input', () => {
+        row.coeff = coeffInput.value;
+        updateSummary();
+      });
+      coeffWrap.append(coeffLabel, coeffInput);
+
+      // Mode toggle
+      const modeWrap = document.createElement('div');
+      modeWrap.className = 'md:col-span-3 flex items-center gap-1 bg-offwhite p-1 rounded-xl border border-slate-200';
+      const btnDetailed = document.createElement('button');
+      btnDetailed.type = 'button';
+      btnDetailed.textContent = 'تفصيل الأعداد';
+      btnDetailed.className =
+        row.mode === 'detailed'
+          ? 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-navy text-white transition-colors cursor-pointer'
+          : 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-navy transition-colors cursor-pointer';
+      btnDetailed.addEventListener('click', () => {
+        if (row.mode !== 'detailed') {
+          row.mode = 'detailed';
+          renderSubjects();
+        }
+      });
+
+      const btnDirect = document.createElement('button');
+      btnDirect.type = 'button';
+      btnDirect.textContent = 'معدل مباشر';
+      btnDirect.className =
+        row.mode === 'direct'
+          ? 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-navy text-white transition-colors cursor-pointer'
+          : 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-navy transition-colors cursor-pointer';
+      btnDirect.addEventListener('click', () => {
+        if (row.mode !== 'direct') {
+          row.mode = 'direct';
+          renderSubjects();
+        }
+      });
+      modeWrap.append(btnDetailed, btnDirect);
+
+      // Subject Avg + Delete
+      const actionWrap = document.createElement('div');
+      actionWrap.className = 'md:col-span-3 flex items-center justify-between md:justify-end gap-2';
+      const subAvgBadge = document.createElement('span');
+      subAvgBadge.setAttribute('data-sub-avg', row.id);
+      subAvgBadge.dir = 'ltr';
+      subAvgBadge.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600';
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.setAttribute('aria-label', `حذف مادة ${row.name || index + 1}`);
+      delBtn.className =
+        'p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer';
+      delBtn.innerHTML = `
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      `;
+      delBtn.addEventListener('click', () => {
+        if (subjects.length <= 1) return;
+        subjects = subjects.filter((s) => s.id !== row.id);
+        renderSubjects();
+      });
+      if (subjects.length <= 1) {
+        delBtn.disabled = true;
+        delBtn.classList.add('opacity-30', 'cursor-not-allowed');
+      }
+
+      actionWrap.append(subAvgBadge, delBtn);
+      topRow.append(nameWrap, coeffWrap, modeWrap, actionWrap);
+      card.appendChild(topRow);
+
+      // Grades Row
+      const gradesRow = document.createElement('div');
+      gradesRow.className = 'pt-3 border-t border-slate-100';
+
+      if (row.mode === 'direct') {
+        const wrap = document.createElement('div');
+        wrap.className = 'max-w-xs';
+        const lbl = document.createElement('label');
+        lbl.className = 'block text-xs font-bold text-slate-600 mb-1';
+        lbl.textContent = 'معدل المادة (من 20)';
+        lbl.htmlFor = `direct-${row.id}`;
+        const inp = document.createElement('input');
+        inp.id = `direct-${row.id}`;
+        inp.type = 'number';
+        inp.step = '0.25';
+        inp.min = '0';
+        inp.max = '20';
+        inp.value = row.direct;
+        inp.placeholder = '0 - 20';
+        inp.dir = 'ltr';
+        inp.className =
+          'w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-navy text-sm font-bold focus:outline-none focus:border-teal';
+        inp.addEventListener('input', () => {
+          row.direct = inp.value;
+          const invalid = inp.value.trim() !== '' && parseGrade(inp.value) === null;
+          inp.classList.toggle('border-rose-400', invalid);
+          updateSummary();
+        });
+        wrap.append(lbl, inp);
+        gradesRow.appendChild(wrap);
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-3';
+
+        const makeGradeField = (
+          key: 'controle' | 'oral' | 'synthese',
+          label: string,
+          placeholder: string,
+        ) => {
+          const wrap = document.createElement('div');
+          const lbl = document.createElement('label');
+          lbl.className = 'block text-xs font-bold text-slate-600 mb-1';
+          lbl.textContent = label;
+          lbl.htmlFor = `${key}-${row.id}`;
+
+          const inp = document.createElement('input');
+          inp.id = `${key}-${row.id}`;
+          inp.type = 'number';
+          inp.step = '0.25';
+          inp.min = '0';
+          inp.max = '20';
+          inp.value = row[key];
+          inp.placeholder = placeholder;
+          inp.dir = 'ltr';
+          inp.className =
+            'w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-navy text-sm font-bold focus:outline-none focus:border-teal';
+          inp.addEventListener('input', () => {
+            row[key] = inp.value;
+            const invalid = inp.value.trim() !== '' && parseGrade(inp.value) === null;
+            inp.classList.toggle('border-rose-400', invalid);
+            updateSummary();
+          });
+
+          wrap.append(lbl, inp);
+          return wrap;
+        };
+
+        grid.append(
+          makeGradeField('controle', 'المراقبة (Contrôle)', '0 - 20'),
+          makeGradeField('oral', 'الشفاهي / التطبيقي (اختياري)', 'اختياري'),
+          makeGradeField('synthese', 'التأليفي (Synthèse × 2)', '0 - 20'),
+        );
+        gradesRow.appendChild(grid);
+      }
+
+      card.appendChild(gradesRow);
+      listEl.appendChild(card);
+    });
+
+    updateSummary();
+  };
+
+  addBtn?.addEventListener('click', () => {
+    const newId = `sub-${nextIdCounter++}`;
+    subjects.push({
+      id: newId,
+      name: '',
+      coeff: '1',
+      mode: 'detailed',
+      direct: '',
+      controle: '',
+      oral: '',
+      synthese: '',
+    });
+    renderSubjects();
+    const newInput = document.getElementById(`name-${newId}`) as HTMLInputElement | null;
+    newInput?.focus();
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    subjects = createDefaultSubjects();
+    renderSubjects();
+  });
+
+  renderSubjects();
+</script>

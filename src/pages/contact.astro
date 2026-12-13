@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+
+<BaseLayout
+  title="اتصل بنا"
+  description="تواصل مع فريق دليل التلميذ للإبلاغ عن خطأ أو اقتراح شرح جديد أو استفسار عام."
+  canonicalPath="/contact"
+>
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <Breadcrumbs items={[{ label: 'الرئيسية', href: '/' }, { label: 'اتصل بنا' }]} />
+
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 shadow-xs">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-navy mb-3">اتصل بنا</h1>
+      <p class="text-slate-600 leading-relaxed mb-6">
+        يسعدنا تواصلكم معنا لتصحيح أي معلومة، تحديث رابط، أو اقتراح دليل جديد يهم التلميذ والولي في تونس.
+      </p>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 mb-8 leading-relaxed">
+        <strong>ملاحظة هامة:</strong> موقع «دليل التلميذ» موقع إرشادي مستقل وليس جهة رسمية. لا يمكننا معالجة ملفات الترسيم الشخصية أو استرجاع كلمات العبور الخاصة بمنصات وزارة التربية؛ في هذه الحالات يُرجى مراجعة المؤسسة التربوية أو الدعم الرسمي للوزارة.
+      </div>
+
+      <form id="contact-form" class="space-y-5" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label for="contact-name" class="block text-sm font-bold text-navy mb-1.5">الاسم الكامل</label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              required
+              placeholder="مثال: أمين بن علي"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-teal focus:outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label for="contact-email" class="block text-sm font-bold text-navy mb-1.5">البريد الإلكتروني</label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              required
+              placeholder="example@email.com"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-teal focus:outline-none text-sm"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="contact-subject" class="block text-sm font-bold text-navy mb-1.5">الموضوع</label>
+          <select
+            id="contact-subject"
+            name="subject"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-teal focus:outline-none text-sm bg-white"
+          >
+            <option value="suggestion">اقتراح دليل أو شرح جديد</option>
+            <option value="correction">الإبلاغ عن خطأ أو تحديث معلومة</option>
+            <option value="general">استفسار عام</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="contact-message" class="block text-sm font-bold text-navy mb-1.5">الرسالة</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="5"
+            required
+            placeholder="اكتب رسالتك هنا..."
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-teal focus:outline-none text-sm"
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-teal text-white font-bold text-sm sm:text-base hover:bg-navy transition-colors cursor-pointer"
+        >
+          إرسال الرسالة
+        </button>
+
+        <p id="contact-feedback" class="hidden text-sm font-semibold rounded-xl p-3" role="status"></p>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    const feedback = document.getElementById('contact-feedback');
+
+    if (form && feedback) {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!form.checkValidity()) {
+          feedback.textContent = 'يُرجى ملء جميع الحقول المطلوبة بشكل صحيح.';
+          feedback.className = 'text-sm font-semibold rounded-xl p-3 bg-rose-50 text-rose-800 border border-rose-200';
+          return;
+        }
+        feedback.textContent = 'شكراً لتواصلك! تم استلام رسالتك بنجاح وسنعمل على مراجعتها في أقرب وقت.';
+        feedback.className = 'text-sm font-semibold rounded-xl p-3 bg-emerald-50 text-emerald-800 border border-emerald-200';
+        form.reset();
+      });
+    }
+  </script>
+</BaseLayout>

@@ -1,0 +1,53 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+}
+
+const {
+  title,
+  description = 'دليل التلميذ — مرجع تعليمي مستقل للحياة المدرسية في تونس: شروحات المنصات، النتائج والأعداد، الروزنامة والعطل، والترسيم والمناظرات.',
+  canonicalPath,
+  ogType = 'website',
+} = Astro.props;
+
+const siteName = 'دليل التلميذ';
+const pageTitle = title ? `${title} | ${siteName}` : `${siteName} | دليلك الشامل للحياة المدرسية في تونس`;
+const canonicalUrl = canonicalPath
+  ? new URL(canonicalPath, Astro.site ?? Astro.url).toString()
+  : Astro.url.toString();
+---
+
+<!DOCTYPE html>
+<html lang="ar-TN" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="ar_TN" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{pageTitle}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <slot name="head" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-offwhite text-navy antialiased">
+    <Header />
+    <div class="flex-1">
+      <slot />
+    </div>
+    <Footer />
+  </body>
+</html>
